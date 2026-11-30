@@ -77,9 +77,11 @@ export function getMapProvider(input: string): MapProvider | null {
   }
 
   if (
-    (hostname === 'www.arcgis.com' || /^[a-z0-9-]+\.maps\.arcgis\.com$/.test(hostname)) &&
-    pathname === '/apps/Embed/index.html' &&
-    (searchParams.get('webmap') || searchParams.get('appid'))
+    (hostname === 'arcgis.com' || hostname === 'www.arcgis.com' ||
+      /^[a-z0-9-]+\.maps\.arcgis\.com$/.test(hostname)) &&
+    ((pathname === '/apps/Embed/index.html' &&
+      (searchParams.get('webmap') || searchParams.get('appid'))) ||
+      (pathname === '/apps/View/index.html' && searchParams.get('appid')))
   ) return 'ArcGIS Online';
 
   return null;

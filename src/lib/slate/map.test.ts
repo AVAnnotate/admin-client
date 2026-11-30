@@ -11,6 +11,8 @@ test('accepts supported provider embed URLs with their display parameters', () =
     ['https://www.google.com/maps/d/embed?mid=abc&ehbc=2E312F', 'Google My Maps'],
     ['https://example.maps.arcgis.com/apps/Embed/index.html?webmap=abc&extent=1,2,3,4', 'ArcGIS Online'],
     ['https://www.arcgis.com/apps/Embed/index.html?appid=abc', 'ArcGIS Online'],
+    ['https://arcgis.com/apps/View/index.html?appid=6b6a075eca8d4899958fb273710a6806', 'ArcGIS Online'],
+    ['https://example.maps.arcgis.com/apps/View/index.html?appid=abc', 'ArcGIS Online'],
   ] as const;
   for (const [url, provider] of examples) assert.equal(getMapProvider(url), provider);
 });
@@ -32,6 +34,11 @@ test('rejects unsafe URLs, unsupported hosts, and ordinary viewer links', () => 
     'https://another-umap.example/en/map/example_123?scaleControl=false',
     'https://example.maps.arcgis.com/home/webmap/viewer.html?webmap=abc',
     'https://example.maps.arcgis.com/apps/Embed/index.html',
+    'https://arcgis.com/apps/View/index.html',
+    'https://arcgis.com/apps/View/index.html?appid=',
+    'https://arcgis.com/apps/View/index.html?webmap=abc',
+    'https://arcgis.com.evil.example/apps/View/index.html?appid=abc',
+    'http://arcgis.com/apps/View/index.html?appid=abc',
     'https://www.google.com/maps/embed',
   ];
   for (const url of examples) assert.equal(getMapProvider(url), null, url);
@@ -49,4 +56,12 @@ test('extracts and validates the URL from iframe embed code', () => {
   assert.equal(getMapEmbedUrl('<iframe src="https://www.google.com/maps/embed?pb=abc"></iframe><script>alert(1)</script>'), null);
   assert.equal(getMapEmbedUrl('<iframe data-src="https://www.google.com/maps/embed?pb=abc"></iframe>'), null);
   assert.equal(getMapEmbedUrl('https://arcg.is/0OmHjP0'), null);
+});
+
+test('accepts ArcGIS View iframe code', () => {
+  const url = 'https://arcgis.com/apps/View/index.html?appid=6b6a075eca8d4899958fb273710a6806';
+  const iframe = `<iframe width="500" height="400" frameborder="0" scrolling="no" marginheight="0" marginwidth="0"
+src="${url}"></iframe>`;
+  assert.equal(getMapEmbedUrl(iframe), url);
+  assert.equal(getMapEmbedUrl('<iframe src="https://arcgis.com/apps/View/index.html"></iframe>'), null);
 });
