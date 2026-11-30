@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { getMapProvider } from './map.ts';
+import { getMapEmbedUrl, getMapProvider } from './map.ts';
 
 test('accepts supported provider embed URLs with their display parameters', () => {
   const examples = [
@@ -35,4 +35,18 @@ test('rejects unsafe URLs, unsupported hosts, and ordinary viewer links', () => 
     'https://www.google.com/maps/embed',
   ];
   for (const url of examples) assert.equal(getMapProvider(url), null, url);
+});
+
+test('extracts and validates the URL from iframe embed code', () => {
+  const url = 'https://www.google.com/maps/embed?pb=!1m2!2m1&hl=en';
+  const googleUrl = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d50479777.73946916!2d-86.7639734!3d39.44580255207954!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47900825bc5e0c17%3A0xa3fba1a8410d8507!2sZelgstrasse%2033%2C%208134%20Adliswil%2C%20Switzerland!5e0!3m2!1sen!2sus!4v1796068264969!5m2!1sen!2sus';
+  assert.equal(getMapEmbedUrl(`<iframe src="${googleUrl}" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`), googleUrl);
+  assert.equal(getMapEmbedUrl(`  <iframe src="${url.replace('&', '&amp;')}" width="600" height="450" allowfullscreen="" loading="lazy"></iframe>  `), url);
+  assert.equal(getMapEmbedUrl(`<IFRAME width='600' src='${url}' allowfullscreen></IFRAME>`), url);
+  assert.equal(getMapEmbedUrl(` ${url} `), url);
+  assert.equal(getMapEmbedUrl('<iframe src="https://evil.example/maps/embed?pb=abc"></iframe>'), null);
+  assert.equal(getMapEmbedUrl('<iframe src="https://www.google.com/maps/embed?pb=abc" src="https://evil.example"></iframe>'), null);
+  assert.equal(getMapEmbedUrl('<iframe src="https://www.google.com/maps/embed?pb=abc"></iframe><script>alert(1)</script>'), null);
+  assert.equal(getMapEmbedUrl('<iframe data-src="https://www.google.com/maps/embed?pb=abc"></iframe>'), null);
+  assert.equal(getMapEmbedUrl('https://arcg.is/0OmHjP0'), null);
 });

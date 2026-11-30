@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { Button } from '@radix-ui/themes';
 import { useId, useState } from 'react';
-import { getMapProvider } from '@lib/slate/map.ts';
+import { getMapEmbedUrl } from '@lib/slate/map.ts';
 import type { Translations } from '@ty/Types.ts';
 import type { SlateMapData } from '@ty/slate.ts';
 
@@ -19,13 +19,14 @@ export const MapModal: React.FC<Props> = ({ i18n, clearModal, onSubmit, initialV
   const urlErrorId = useId();
   const titleErrorId = useId();
   const { t } = i18n;
-  const urlInvalid = attempted && !getMapProvider(url);
+  const urlInvalid = attempted && !getMapEmbedUrl(url);
   const titleInvalid = attempted && !title.trim();
 
   const submit = () => {
     setAttempted(true);
-    if (!getMapProvider(url) || !title.trim()) return;
-    onSubmit({ url: url.trim(), title: title.trim() });
+    const embedUrl = getMapEmbedUrl(url);
+    if (!embedUrl || !title.trim()) return;
+    onSubmit({ url: embedUrl, title: title.trim() });
   };
 
   return (
@@ -46,7 +47,7 @@ export const MapModal: React.FC<Props> = ({ i18n, clearModal, onSubmit, initialV
           <label>
             {t['Map embed URL']}
             <input
-              type='url'
+              type='text'
               required
               value={url}
               onChange={(event) => setUrl(event.target.value)}

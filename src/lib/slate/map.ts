@@ -5,6 +5,33 @@ export type MapProvider =
   | 'Google My Maps'
   | 'ArcGIS Online';
 
+export function getMapEmbedUrl(input: string): string | null {
+  const value = input.trim();
+  if (getMapProvider(value)) return value;
+
+  const iframe = /^<iframe\s+((?:"[^"]*"|'[^']*'|[^'">])*)>\s*<\/iframe\s*>$/i.exec(value);
+  if (!iframe) return null;
+
+  const attributes = iframe[1];
+  const attribute = /\s*([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/gy;
+  let src: string | null = null;
+  let position = 0;
+  while (position < attributes.length) {
+    if (!attributes.slice(position).trim()) break;
+    attribute.lastIndex = position;
+    const match = attribute.exec(attributes);
+    if (!match || (position > 0 && !/^\s/.test(match[0]))) return null;
+    position = attribute.lastIndex;
+    if (match[1].toLowerCase() === 'src') {
+      if (src !== null) return null;
+      src = match[2] ?? match[3] ?? match[4] ?? '';
+    }
+  }
+  if (src === null) return null;
+  const url = src.replace(/&(?:amp|#38|#x26);/gi, '&');
+  return getMapProvider(url) ? url : null;
+}
+
 export function getMapProvider(input: string): MapProvider | null {
   const value = input.trim();
   if (
