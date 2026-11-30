@@ -5,6 +5,7 @@ import {
 import { updateImage } from '@components/Formic/SlateInput/SlateInput.tsx';
 import { RTEColumn } from '@components/RTEColumn/RTEColumn.tsx';
 import { RTEImage } from '@components/RTEImage/RTEImage.tsx';
+import { EmbeddedMap } from '@components/EmbeddedMap/EmbeddedMap.tsx';
 import { getTranslationsFromUrl } from '@i18n';
 import type { AVAEditor } from '@ty/slate.ts';
 import { type Element as SlateElement, Node, Text } from 'slate';
@@ -79,6 +80,13 @@ export const Element = ({
             onUpdateImage={updateImage}
             editor={editor ? (editor as AVAEditor) : undefined}
           />
+          {children}
+        </div>
+      );
+    case 'map':
+      return (
+        <div {...attributes}>
+          <EmbeddedMap element={element} i18n={i18n} editor={editor} />
           {children}
         </div>
       );

@@ -234,7 +234,7 @@ const withAVAPlugin = (editor: ReactEditor & BaseEditor) => {
 
   editor.isVoid = (el) => {
     if (
-      ['image', 'horizontal-separator', 'table-of-contents'].includes(el.type)
+      ['image', 'map', 'horizontal-separator', 'table-of-contents'].includes(el.type)
     ) {
       return true;
     }

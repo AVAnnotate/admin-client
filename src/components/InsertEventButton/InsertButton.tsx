@@ -16,8 +16,11 @@ import type {
   InsertButtonModalTypes,
   SlateCompareEventData,
   SlateEventNodeData,
+  SlateMapData,
+  SlateMapElement,
 } from '../../types/slate.ts';
 import { emptyParagraph } from '@lib/slate/index.tsx';
+import { MapModal } from './MapModal.tsx';
 
 const insertColumns = (
   editor: BaseEditor & ReactEditor,
@@ -97,6 +100,11 @@ const insertHorizontalSeparator = (editor: BaseEditor & ReactEditor) => {
   Transforms.insertNodes(editor, nodes);
 };
 
+const insertMap = (editor: BaseEditor & ReactEditor, data: SlateMapData) => {
+  const map: SlateMapElement = { type: 'map', ...data, children: [{ text: '' }] };
+  Transforms.insertNodes(editor, [map, structuredClone(emptyParagraph[0])]);
+};
+
 interface InsertButtonProps {
   i18n: Translations;
   project: ProjectData;
@@ -142,6 +150,16 @@ export const InsertButton: React.FC<InsertButtonProps> = (props) => {
           project={props.project}
           onSubmit={(comparisonData) => {
             insertEventComparison(editor, comparisonData);
+            setModal(null);
+          }}
+        />
+      )}
+      {modal === 'map' && (
+        <MapModal
+          i18n={props.i18n}
+          clearModal={clearModal}
+          onSubmit={(map) => {
+            insertMap(editor, map);
             setModal(null);
           }}
         />
@@ -206,6 +224,12 @@ export const InsertButton: React.FC<InsertButtonProps> = (props) => {
               onClick={() => updateModal('single-event')}
             >
               {t['Embed AV']}
+            </Dropdown.Item>
+            <Dropdown.Item
+              className='dropdown-item'
+              onClick={() => updateModal('map')}
+            >
+              {t['Embed Map']}
             </Dropdown.Item>
             <Dropdown.Item
               className='dropdown-item'
