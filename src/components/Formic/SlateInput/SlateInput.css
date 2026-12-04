@@ -129,7 +129,7 @@
 
 .slate-form .slate-dialog-content label,
 .slate-form .slate-dialog-content .formic-form-label span,
-.slate-form .slate-dialog-content p {
+.slate-form .slate-dialog-content p:not([data-slate-node]) {
   display: flex;
   flex-flow: column;
   font-weight: 600;
