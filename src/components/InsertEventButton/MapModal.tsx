@@ -1,7 +1,10 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { Button } from '@radix-ui/themes';
 import { useId, useState } from 'react';
+import type { Descendant } from 'slate';
+import { SlateInput } from '@components/Formic/SlateInput/SlateInput.tsx';
 import { getMapEmbedUrl } from '@lib/slate/map.ts';
+import { emptyParagraph } from '@lib/slate/index.tsx';
 import type { Translations } from '@ty/Types.ts';
 import type { SlateMapData } from '@ty/slate.ts';
 
@@ -15,18 +18,21 @@ interface Props {
 export const MapModal: React.FC<Props> = ({ i18n, clearModal, onSubmit, initialValue }) => {
   const [url, setUrl] = useState(initialValue?.url ?? '');
   const [title, setTitle] = useState(initialValue?.title ?? '');
+  const [description, setDescription] = useState<Descendant[]>(
+    () => initialValue?.description?.length ? initialValue.description : structuredClone(emptyParagraph)
+  );
+  const [currentFormat, setCurrentFormat] = useState('normal');
   const [attempted, setAttempted] = useState(false);
   const urlErrorId = useId();
-  const titleErrorId = useId();
+  const descriptionLabelId = useId();
   const { t } = i18n;
   const urlInvalid = attempted && !getMapEmbedUrl(url);
-  const titleInvalid = attempted && !title.trim();
 
   const submit = () => {
     setAttempted(true);
     const embedUrl = getMapEmbedUrl(url);
-    if (!embedUrl || !title.trim()) return;
-    onSubmit({ url: embedUrl, title: title.trim() });
+    if (!embedUrl) return;
+    onSubmit({ url: embedUrl, title: title.trim(), description });
   };
 
   return (
@@ -35,7 +41,13 @@ export const MapModal: React.FC<Props> = ({ i18n, clearModal, onSubmit, initialV
       <Dialog.Content
         className='slate-dialog-content'
         onKeyDown={(event) => {
-          if (event.key === 'Enter') {
+          event.stopPropagation();
+          if (
+            event.key === 'Enter' &&
+            !event.defaultPrevented &&
+            event.target instanceof HTMLInputElement &&
+            event.target.closest('[role="dialog"]') === event.currentTarget
+          ) {
             event.preventDefault();
             submit();
           }
@@ -57,16 +69,27 @@ export const MapModal: React.FC<Props> = ({ i18n, clearModal, onSubmit, initialV
           </label>
           {urlInvalid && <p id={urlErrorId} role='alert'>{t['Map URL error']}</p>}
           <label>
-            {t['Map title']}
+            {t['Map title (Optional)']}
             <input
-              required
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              aria-invalid={titleInvalid}
-              aria-describedby={titleInvalid ? titleErrorId : undefined}
             />
           </label>
-          {titleInvalid && <p id={titleErrorId} role='alert'>{t['Map title error']}</p>}
+          <div role='group' aria-labelledby={descriptionLabelId}>
+            <div id={descriptionLabelId}>{t['Map description (Optional)']}</div>
+            <SlateInput
+              ariaLabelledBy={descriptionLabelId}
+              initialValue={description}
+              onChange={(data, format) => {
+                setDescription(data);
+                setCurrentFormat(format);
+              }}
+              i18n={i18n}
+              elementTypes={['blocks', 'marks']}
+              currentFormat={currentFormat}
+              onSetFormat={setCurrentFormat}
+            />
+          </div>
         </div>
         <div className='slate-dialog-close-bar'>
           <Button type='button' className='unstyled' onClick={clearModal}>{t['cancel']}</Button>

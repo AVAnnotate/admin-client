@@ -1,4 +1,4 @@
-import type { BaseEditor } from 'slate';
+import type { BaseEditor, Descendant } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { HistoryEditor } from 'slate-history';
 
@@ -32,7 +32,8 @@ export interface ImageData {
 
 export interface SlateMapData {
   url: string;
-  title: string;
+  title?: string;
+  description?: Descendant[];
 }
 
 export interface SlateMapElement extends SlateMapData {

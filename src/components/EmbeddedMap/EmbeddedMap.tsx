@@ -22,7 +22,7 @@ const EditableMap: React.FC<Props & { editor: AVAEditor }> = ({ element, i18n, e
 
   return (
     <div className={`embedded-event embedded-map${selected && focused ? ' selected' : ''}`} contentEditable={false}>
-      <strong>{element.title}</strong>
+      <strong>{element.title?.trim() || t['Untitled map']}</strong>
       <span>{getMapProvider(element.url) || t['Unknown map provider']}</span>
       <MeatballMenu
         row={{}}
@@ -38,7 +38,7 @@ const EditableMap: React.FC<Props & { editor: AVAEditor }> = ({ element, i18n, e
       {showModal && (
         <MapModal
           i18n={i18n}
-          initialValue={{ url: element.url, title: element.title }}
+          initialValue={{ url: element.url, title: element.title, description: element.description }}
           clearModal={() => setShowModal(false)}
           onSubmit={(data) => {
             Transforms.setNodes(editor, data, { at: ReactEditor.findPath(editor, element) });
@@ -55,7 +55,7 @@ export const EmbeddedMap: React.FC<Props> = (props) =>
     <EditableMap {...props} editor={props.editor} />
   ) : (
     <div className='embedded-event embedded-map' contentEditable={false}>
-      <strong>{props.element.title}</strong>
+      <strong>{props.element.title?.trim() || props.i18n.t['Untitled map']}</strong>
       <span>{getMapProvider(props.element.url) || props.i18n.t['Unknown map provider']}</span>
     </div>
   );

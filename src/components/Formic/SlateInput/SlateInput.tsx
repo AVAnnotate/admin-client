@@ -327,6 +327,7 @@ interface Props {
   onChange: (data: any, format: string) => any;
   i18n: Translations;
   currentFormat: string;
+  ariaLabelledBy?: string;
   children?: ReactElement | ReactElement[];
   project?: ProjectData;
   popoverAnchor?: any;
@@ -623,6 +624,7 @@ export const SlateInput: React.FC<Props> = (props) => {
         </div>
         <Editable
           className='formic-form-textarea'
+          aria-labelledby={props.ariaLabelledBy}
           renderElement={renderElement}
           renderLeaf={renderLeaf}
         />

@@ -1,9 +1,10 @@
 # Map embeds in custom pages
 
 Use Insert > Embed Map and paste the provider's iframe embed code or the
-HTTPS URL in its `src` attribute. Enter a descriptive title; the published
-renderer should use it as the iframe's accessible title. The dashboard shows
-a placeholder and does not load the map.
+HTTPS URL in its `src` attribute. Optionally enter a title and a rich-text
+description to display above the map. The title also labels the iframe for
+screen readers; without one, the published map uses a generic label. The
+dashboard shows a placeholder and does not load the map.
 
 Supported embed URLs are OpenStreetMap's `/export/embed.html`, Google Maps'
 `/maps/embed` and Maps Embed API `/maps/embed/v1/...`, Google My Maps'
@@ -23,6 +24,7 @@ Page content stores a map as a Slate void block:
   "type": "map",
   "url": "https://www.openstreetmap.org/export/embed.html?bbox=-1%2C50%2C0%2C51&layer=mapnik",
   "title": "Project area",
+  "description": [{ "type": "paragraph", "children": [{ "text": "Explore the project area." }] }],
   "children": [{ "text": "" }]
 }
 ```
