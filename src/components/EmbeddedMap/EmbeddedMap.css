@@ -1,0 +1,14 @@
+.embedded-map {
+  gap: 1rem;
+  height: auto;
+  min-height: 44px;
+}
+
+.embedded-map strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.embedded-map.selected {
+  outline: 2px solid var(--accent-9);
+}

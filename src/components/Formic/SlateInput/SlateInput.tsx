@@ -234,7 +234,7 @@ const withAVAPlugin = (editor: ReactEditor & BaseEditor) => {
 
   editor.isVoid = (el) => {
     if (
-      ['image', 'horizontal-separator', 'table-of-contents'].includes(el.type)
+      ['image', 'map', 'horizontal-separator', 'table-of-contents'].includes(el.type)
     ) {
       return true;
     }
@@ -327,6 +327,7 @@ interface Props {
   onChange: (data: any, format: string) => any;
   i18n: Translations;
   currentFormat: string;
+  ariaLabelledBy?: string;
   children?: ReactElement | ReactElement[];
   project?: ProjectData;
   popoverAnchor?: any;
@@ -623,6 +624,7 @@ export const SlateInput: React.FC<Props> = (props) => {
         </div>
         <Editable
           className='formic-form-textarea'
+          aria-labelledby={props.ariaLabelledBy}
           renderElement={renderElement}
           renderLeaf={renderLeaf}
         />
