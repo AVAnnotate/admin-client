@@ -61,6 +61,7 @@ import { Element, emptyParagraph, Leaf } from '../../../lib/slate/index.tsx';
 import { FormatTextButton } from '@components/FormatTextButton/FormatTextButton.tsx';
 import { ToolbarTooltip } from './ToolbarTooltip.tsx';
 import { deserializeHtml } from '@lib/slate/deserialize.ts';
+import { applyLink, withLinkBoundaries } from '@lib/slate/link.ts';
 
 const LIST_TYPES = ['numbered-list', 'bulleted-list'];
 const TEXT_ALIGN_TYPES = ['left', 'center', 'right', 'justify'];
@@ -355,8 +356,10 @@ export const SlateInput: React.FC<Props> = (props) => {
   const { t } = props.i18n;
 
   if (!editorRef.current) {
-    editorRef.current = withHtml(
-      withReact(withHistory(withColumnsPlugin(withAVAPlugin(createEditor()))))
+    editorRef.current = withLinkBoundaries(
+      withHtml(
+        withReact(withHistory(withColumnsPlugin(withAVAPlugin(createEditor()))))
+      )
     );
   }
 
@@ -615,7 +618,7 @@ export const SlateInput: React.FC<Props> = (props) => {
               icon={Link1Icon}
               i18n={props.i18n}
               title={t['Insert link']}
-              onSubmit={(url) => editor.addMark('link', url)}
+              onSubmit={(url) => applyLink(editor, url)}
               format='link'
             />
           )}

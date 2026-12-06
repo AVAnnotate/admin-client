@@ -12,3 +12,7 @@
   border: none !important;
   box-shadow: none !important;
 }
+
+.format-text-content {
+  z-index: 10;
+}

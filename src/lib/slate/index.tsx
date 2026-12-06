@@ -177,15 +177,15 @@ export const Element = ({
 
 export const Leaf = ({ attributes, children, leaf }: any) => {
   if (leaf.textSize === 'heading-one') {
-    children = <div className='heading-one'>{children}</div>;
+    children = <span className='heading-one'>{children}</span>;
   } else if (leaf.textSize === 'heading-two') {
-    children = <div className='heading-two'>{children}</div>;
+    children = <span className='heading-two'>{children}</span>;
   } else if (leaf.textSize === 'heading-three') {
-    children = <div className='heading-three'>{children}</div>;
+    children = <span className='heading-three'>{children}</span>;
   } else if (leaf.textSize === 'heading-four') {
-    children = <div className='heading-four'>{children}</div>;
+    children = <span className='heading-four'>{children}</span>;
   } else if (leaf.textSize === 'small') {
-    children = <div className='small-text'>{children}</div>;
+    children = <span className='small-text'>{children}</span>;
   }
   if (leaf.bold) {
     children = <b>{children}</b>;
