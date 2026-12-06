@@ -48,14 +48,12 @@ import type { SlateButtonProps } from '@ty/ui.ts';
 import {
   ColorButton,
   HighlightColorButton,
-  IframeButton,
   ImageButton,
   LinkButton,
 } from './FormattingComponents.tsx';
 import type { ProjectData, Translations } from '@ty/Types.ts';
 import type {
   ElementTypes,
-  IframeElement,
   ImageData,
   AVAEditor,
 } from '@ty/slate.ts';
@@ -335,6 +333,7 @@ interface Props {
   onChange: (data: any, format: string) => any;
   i18n: Translations;
   currentFormat: string;
+  ariaLabelledBy?: string;
   children?: ReactElement | ReactElement[];
   project?: ProjectData;
   popoverAnchor?: any;
@@ -628,20 +627,10 @@ export const SlateInput: React.FC<Props> = (props) => {
               onSubmit={(image) => insertImage(editor, image)}
             />
           )}
-          {props.elementTypes.includes('iframes') && (
-            <IframeButton
-              i18n={props.i18n}
-              onSubmit={(node: IframeElement) => {
-                Transforms.insertNodes(editor, [
-                  node,
-                  { type: 'paragraph', children: [{ text: '' }] },
-                ]);
-              }}
-            />
-          )}
         </div>
         <Editable
           className='formic-form-textarea'
+          aria-labelledby={props.ariaLabelledBy}
           renderElement={renderElement}
           renderLeaf={renderLeaf}
         />

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { parseIframe } from './src/lib/slate/iframe.ts';
+import { parseIframe, parseIframeInput } from './src/lib/slate/iframe.ts';
 
 const document = new JSDOM('').window.document;
 const parse = (markup: string) => parseIframe(markup, document, 'Embedded content');
@@ -50,4 +50,20 @@ test('rejects invalid snippets, URLs, and dimensions', () => {
   for (const size of ['height="0"', 'height="2001"', 'height="50%"', 'style="aspect-ratio: 16 / 0"', 'style="height: calc(100vh)"']) {
     assert.deepEqual(parse(`<iframe src="https://example.com" ${size}></iframe>`), { error: 'size' });
   }
+});
+
+test('accepts HTTPS URLs and preserves iframe settings when editing', () => {
+  const parsed = parse('<iframe src="https://example.com/old" title="Video" style="aspect-ratio: 16 / 9" allowfullscreen></iframe>');
+  assert.ok('node' in parsed);
+  const result = parseIframeInput('https://example.com/new', document, 'Embedded content', parsed.node);
+  assert.deepEqual(result, {
+    node: { ...parsed.node, url: 'https://example.com/new' },
+  });
+  assert.deepEqual(parseIframeInput('https://example.com', document, 'Embedded content'), {
+    node: {
+      type: 'iframe', url: 'https://example.com', title: 'Embedded content',
+      height: 500, allowFullscreen: false, children: [{ text: '' }],
+    },
+  });
+  assert.deepEqual(parseIframeInput('http://example.com', document, 'Embedded content'), { error: 'url' });
 });

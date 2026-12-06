@@ -44,6 +44,7 @@ export const parseIframe = (
     );
     return declaration?.slice(declaration.indexOf(':') + 1).trim();
   };
+
   const rawHeight = frame.getAttribute('height')?.trim() || property('height');
   const rawRatio = property('aspect-ratio');
   let height: number | undefined;
@@ -75,6 +76,29 @@ export const parseIframe = (
       ...(aspectRatio ? { aspectRatio } : {}),
       allowFullscreen: frame.hasAttribute('allowfullscreen'),
       children: [{ text: '' }],
+    },
+  };
+};
+
+export const parseIframeInput = (
+  input: string,
+  document: Document,
+  defaultTitle: string,
+  existing?: IframeElement
+): IframeParseResult => {
+  const value = input.trim();
+  if (value.startsWith('<')) return parseIframe(value, document, defaultTitle);
+  if (!isSafeIframeUrl(value)) return { error: 'url' };
+  return {
+    node: {
+      ...(existing || {
+        type: 'iframe',
+        title: defaultTitle,
+        height: 500,
+        allowFullscreen: false,
+        children: [{ text: '' }],
+      }),
+      url: value,
     },
   };
 };

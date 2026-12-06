@@ -5,11 +5,11 @@ import {
 import { updateImage } from '@components/Formic/SlateInput/SlateInput.tsx';
 import { RTEColumn } from '@components/RTEColumn/RTEColumn.tsx';
 import { RTEImage } from '@components/RTEImage/RTEImage.tsx';
+import { EmbeddedIframe } from '@components/EmbeddedIframe/EmbeddedIframe.tsx';
 import { getTranslationsFromUrl } from '@i18n';
 import type { AVAEditor } from '@ty/slate.ts';
-import { type Element as SlateElement, Node, Text, Transforms } from 'slate';
+import { type Element as SlateElement, Node, Text } from 'slate';
 import { ReactEditor, useSlate } from 'slate-react';
-import { isSafeIframeUrl } from './iframe.ts';
 
 export const Element = ({
   attributes,
@@ -85,47 +85,8 @@ export const Element = ({
       );
     case 'iframe':
       return (
-        <div {...attributes} contentEditable={false} className='slate-iframe'>
-          {typeof element.url === 'string' && isSafeIframeUrl(element.url) ? (
-            <iframe
-              src={element.url}
-              title={element.title || t['Embedded content']}
-              loading='lazy'
-              sandbox='allow-scripts allow-forms'
-              allowFullScreen={element.allowFullscreen === true}
-              style={{
-                width: '100%',
-                border: 0,
-                height:
-                  typeof element.height === 'number' &&
-                  element.height > 0 &&
-                  element.height <= 2000
-                    ? element.height
-                    : undefined,
-                aspectRatio:
-                  typeof element.aspectRatio === 'string' &&
-                  /^\d+(?:\.\d+)? \/ \d+(?:\.\d+)?$/.test(element.aspectRatio)
-                    ? element.aspectRatio
-                    : undefined,
-              }}
-            />
-          ) : (
-            <p>{t['Invalid embed URL']}</p>
-          )}
-          <p>{t['Embed preview limitation']}</p>
-          {editor && (
-            <button
-              type='button'
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => {
-                Transforms.removeNodes(editor, {
-                  at: ReactEditor.findPath(editor, element),
-                });
-              }}
-            >
-              {t['Remove embed']}
-            </button>
-          )}
+        <div {...attributes} contentEditable={false}>
+          <EmbeddedIframe element={element} i18n={i18n} editor={editor} />
           {children}
         </div>
       );
