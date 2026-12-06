@@ -33,6 +33,18 @@
   color: #fff;
 }
 
+.slate-form .slate-toolbar .iframe-button {
+  margin: 0 !important;
+}
+
+.slate-form .slate-iframe {
+  margin: 16px 0;
+}
+
+.slate-form .slate-iframe p {
+  font-size: 14px;
+}
+
 .slate-form .slate-toolbar svg {
   height: 16px;
   width: 16px;

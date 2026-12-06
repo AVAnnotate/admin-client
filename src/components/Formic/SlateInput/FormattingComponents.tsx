@@ -1,13 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './SlateInput.css';
 import { ReactEditor, useSlate } from 'slate-react';
 import type { SlateButtonProps } from '@ty/ui.ts';
 import { Button } from '@radix-ui/themes';
 import * as Dialog from '@radix-ui/react-dialog';
-import type { AVAEditor, ImageData, ImageSize } from '@ty/slate.ts';
+import type {
+  AVAEditor,
+  IframeElement,
+  ImageData,
+  ImageSize,
+} from '@ty/slate.ts';
 import type { Translations } from '@ty/Types.ts';
 import { ToolbarTooltip } from './ToolbarTooltip.tsx';
-import { Editor } from 'slate';
+import { Editor, type Range, Transforms } from 'slate';
+import { parseIframe } from '@lib/slate/iframe.ts';
 
 export const HighlightColorButton = (props: SlateButtonProps) => {
   const editor = useSlate();
@@ -52,6 +58,106 @@ export const ColorButton = (props: SlateButtonProps) => {
         </label>
       </Button>
     </ToolbarTooltip>
+  );
+};
+
+export const IframeButton = ({
+  i18n,
+  onSubmit,
+}: {
+  i18n: Translations;
+  onSubmit: (node: IframeElement) => void;
+}) => {
+  const { t } = i18n;
+  const editor = useSlate();
+  const selection = useRef<Range | null>(null);
+  const [open, setOpen] = useState(false);
+  const [markup, setMarkup] = useState('');
+  const [error, setError] = useState('');
+
+  const close = () => {
+    setOpen(false);
+    setMarkup('');
+    setError('');
+  };
+
+  const submit = () => {
+    const result = parseIframe(markup, document, t['Embedded content']);
+    if ('error' in result) {
+      const messages = {
+        markup: t['Invalid embed markup'],
+        url: t['Invalid embed URL'],
+        size: t['Invalid embed size'],
+      };
+      setError(messages[result.error]);
+      return;
+    }
+    if (selection.current) Transforms.select(editor, selection.current);
+    else Transforms.select(editor, Editor.end(editor, []));
+    onSubmit(result.node);
+    close();
+    ReactEditor.focus(editor);
+  };
+
+  return (
+    <Dialog.Root
+      open={open}
+      onOpenChange={(value) => {
+        if (value) {
+          selection.current = editor.selection;
+          setOpen(true);
+        } else {
+          close();
+        }
+      }}
+    >
+      <Dialog.Trigger asChild>
+        <Button
+          type='button'
+          className='unstyled iframe-button'
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          {t['Insert Embed']}
+        </Button>
+      </Dialog.Trigger>
+      <Dialog.Overlay className='slate-dialog-overlay' />
+      <Dialog.Content className='slate-dialog-content'>
+        <Dialog.Title className='slate-dialog-title'>
+          {t['Insert Embed']}
+        </Dialog.Title>
+        <div className='slate-dialog-body'>
+          <Dialog.Description>
+            {t['Embed preview limitation']}
+          </Dialog.Description>
+          <label>
+            {t['Embed code']}
+            <textarea
+              value={markup}
+              onChange={(event) => {
+                setMarkup(event.target.value);
+                setError('');
+              }}
+              rows={8}
+              aria-invalid={!!error}
+              aria-describedby={error ? 'iframe-error' : undefined}
+            />
+          </label>
+          {error && (
+            <div id='iframe-error' role='alert'>
+              {error}
+            </div>
+          )}
+        </div>
+        <div className='slate-dialog-close-bar'>
+          <Button type='button' className='unstyled' onClick={close}>
+            {t['cancel']}
+          </Button>
+          <Button type='button' className='primary' onClick={submit}>
+            {t['Insert']}
+          </Button>
+        </div>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 };
 

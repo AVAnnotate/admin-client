@@ -48,11 +48,17 @@ import type { SlateButtonProps } from '@ty/ui.ts';
 import {
   ColorButton,
   HighlightColorButton,
+  IframeButton,
   ImageButton,
   LinkButton,
 } from './FormattingComponents.tsx';
 import type { ProjectData, Translations } from '@ty/Types.ts';
-import type { ElementTypes, ImageData, AVAEditor } from '@ty/slate.ts';
+import type {
+  ElementTypes,
+  IframeElement,
+  ImageData,
+  AVAEditor,
+} from '@ty/slate.ts';
 import { Element, emptyParagraph, Leaf } from '../../../lib/slate/index.tsx';
 import { FormatTextButton } from '@components/FormatTextButton/FormatTextButton.tsx';
 import { ToolbarTooltip } from './ToolbarTooltip.tsx';
@@ -234,7 +240,9 @@ const withAVAPlugin = (editor: ReactEditor & BaseEditor) => {
 
   editor.isVoid = (el) => {
     if (
-      ['image', 'horizontal-separator', 'table-of-contents'].includes(el.type)
+      ['image', 'horizontal-separator', 'table-of-contents', 'iframe'].includes(
+        el.type
+      )
     ) {
       return true;
     }
@@ -249,7 +257,7 @@ const withColumnsPlugin = (editor: ReactEditor & BaseEditor) => {
   const { deleteForward, deleteBackward } = editor;
 
   editor.deleteForward = (unit: TextUnit) => {
-    const [column] = Editor.nodes(editor, {
+    const [column] = Editor.nodes<SlateNode>(editor, {
       match: (node) =>
         !Editor.isEditor(node) &&
         SlateElement.isElement(node) &&
@@ -265,7 +273,7 @@ const withColumnsPlugin = (editor: ReactEditor & BaseEditor) => {
   };
 
   editor.deleteBackward = (unit: TextUnit) => {
-    const [column] = Editor.nodes(editor, {
+    const [column] = Editor.nodes<SlateNode>(editor, {
       match: (node) =>
         !Editor.isEditor(node) &&
         SlateElement.isElement(node) &&
@@ -618,6 +626,17 @@ export const SlateInput: React.FC<Props> = (props) => {
               i18n={props.i18n}
               title={t['Insert image']}
               onSubmit={(image) => insertImage(editor, image)}
+            />
+          )}
+          {props.elementTypes.includes('iframes') && (
+            <IframeButton
+              i18n={props.i18n}
+              onSubmit={(node: IframeElement) => {
+                Transforms.insertNodes(editor, [
+                  node,
+                  { type: 'paragraph', children: [{ text: '' }] },
+                ]);
+              }}
             />
           )}
         </div>

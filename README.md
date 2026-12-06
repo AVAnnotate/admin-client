@@ -6,6 +6,10 @@ This repository contains the code for the admin backend that powers AVAnnotate s
 
 If you have access to the project on Netlify, install the Netlify CLI with `npm install -g netlify-cli`, then run `netlify link` in the project root to link your local repo to the desired Netlify project (for most local development this should probably be the staging instance). Once that link is done you can start a local server with `netlify dev`. In this case you don't need to worry about maintaining a local `.env` file for environment variables, since Netlify will inject them. 
 
+### Project page iframe previews
+
+The project page editor's **Insert Embed** button accepts a single iframe with an absolute HTTPS source. It retains the title, height (1–2000 pixels), aspect ratio and fullscreen setting; other pasted attributes and styles are not retained. The editor uses a restrictive sandbox for previews, so some provider features may not work, and providers may disallow embedding. Iframe nodes are saved in page data but are not displayed on published sites until the separate project-client supports them.
+
 You can also run a local environment without linking to Netlify by running `npm run dev`. In this case you'll need a local `.env` file; copy the contents of `.env.example` and fill in the client ID and secret for the GitHub application you're using for authentication. (Values for these secrets can be copied from the Netlify projects, under Project Configuration -> Environment Variables.)
 
 Note that running the site locally still requires authentication via GitHub, and changes made to projects will be applied, so be sure to create testing projects for playing around with any new and untested features.
