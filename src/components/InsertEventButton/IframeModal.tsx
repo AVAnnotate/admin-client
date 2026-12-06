@@ -64,6 +64,7 @@ export const IframeModal: React.FC<Props> = ({
       <Dialog.Overlay className='slate-dialog-overlay' />
       <Dialog.Content
         className='slate-dialog-content'
+        aria-describedby={undefined}
         onKeyDown={(event) => {
           event.stopPropagation();
           if (
@@ -79,7 +80,6 @@ export const IframeModal: React.FC<Props> = ({
         <Dialog.Title className='slate-dialog-title'>
           {t['Embed iFrame']}
         </Dialog.Title>
-        <Dialog.Description>{t['iFrame embed help']}</Dialog.Description>
         <div className='slate-dialog-body'>
           <label>
             {t['iFrame embed code or URL']}
