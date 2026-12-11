@@ -26,7 +26,7 @@ export const FormatTextButton = (props: FormatTextButtonProps) => {
         </Select.Icon>
       </Select.Trigger>
       <Select.Portal>
-        <Select.Content className='select-content'>
+        <Select.Content className='select-content format-text-content'>
           <Select.Viewport>
             <Select.Item className='select-item' value='normal'>
               {/* @ts-ignore */}

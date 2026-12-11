@@ -118,7 +118,13 @@ export const LinkButton = (props: LinkDialogProps) => {
         </ToolbarTooltip>
       </Dialog.Trigger>
       <Dialog.Overlay className='slate-dialog-overlay' />
-      <Dialog.Content className='slate-dialog-content'>
+      <Dialog.Content
+        className='slate-dialog-content'
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          ReactEditor.focus(editor);
+        }}
+      >
         <Dialog.Title className='slate-dialog-title'>
           {props.title}
         </Dialog.Title>

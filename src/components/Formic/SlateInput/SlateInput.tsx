@@ -52,11 +52,16 @@ import {
   LinkButton,
 } from './FormattingComponents.tsx';
 import type { ProjectData, Translations } from '@ty/Types.ts';
-import type { ElementTypes, ImageData, AVAEditor } from '@ty/slate.ts';
+import type {
+  ElementTypes,
+  ImageData,
+  AVAEditor,
+} from '@ty/slate.ts';
 import { Element, emptyParagraph, Leaf } from '../../../lib/slate/index.tsx';
 import { FormatTextButton } from '@components/FormatTextButton/FormatTextButton.tsx';
 import { ToolbarTooltip } from './ToolbarTooltip.tsx';
 import { deserializeHtml } from '@lib/slate/deserialize.ts';
+import { applyLink, withLinkBoundaries } from '@lib/slate/link.ts';
 
 const LIST_TYPES = ['numbered-list', 'bulleted-list'];
 const TEXT_ALIGN_TYPES = ['left', 'center', 'right', 'justify'];
@@ -234,7 +239,9 @@ const withAVAPlugin = (editor: ReactEditor & BaseEditor) => {
 
   editor.isVoid = (el) => {
     if (
-      ['image', 'horizontal-separator', 'table-of-contents'].includes(el.type)
+      ['image', 'horizontal-separator', 'table-of-contents', 'iframe'].includes(
+        el.type
+      )
     ) {
       return true;
     }
@@ -249,7 +256,7 @@ const withColumnsPlugin = (editor: ReactEditor & BaseEditor) => {
   const { deleteForward, deleteBackward } = editor;
 
   editor.deleteForward = (unit: TextUnit) => {
-    const [column] = Editor.nodes(editor, {
+    const [column] = Editor.nodes<SlateNode>(editor, {
       match: (node) =>
         !Editor.isEditor(node) &&
         SlateElement.isElement(node) &&
@@ -265,7 +272,7 @@ const withColumnsPlugin = (editor: ReactEditor & BaseEditor) => {
   };
 
   editor.deleteBackward = (unit: TextUnit) => {
-    const [column] = Editor.nodes(editor, {
+    const [column] = Editor.nodes<SlateNode>(editor, {
       match: (node) =>
         !Editor.isEditor(node) &&
         SlateElement.isElement(node) &&
@@ -327,6 +334,7 @@ interface Props {
   onChange: (data: any, format: string) => any;
   i18n: Translations;
   currentFormat: string;
+  ariaLabelledBy?: string;
   children?: ReactElement | ReactElement[];
   project?: ProjectData;
   popoverAnchor?: any;
@@ -348,8 +356,10 @@ export const SlateInput: React.FC<Props> = (props) => {
   const { t } = props.i18n;
 
   if (!editorRef.current) {
-    editorRef.current = withHtml(
-      withReact(withHistory(withColumnsPlugin(withAVAPlugin(createEditor()))))
+    editorRef.current = withLinkBoundaries(
+      withHtml(
+        withReact(withHistory(withColumnsPlugin(withAVAPlugin(createEditor()))))
+      )
     );
   }
 
@@ -608,7 +618,7 @@ export const SlateInput: React.FC<Props> = (props) => {
               icon={Link1Icon}
               i18n={props.i18n}
               title={t['Insert link']}
-              onSubmit={(url) => editor.addMark('link', url)}
+              onSubmit={(url) => applyLink(editor, url)}
               format='link'
             />
           )}
@@ -623,6 +633,7 @@ export const SlateInput: React.FC<Props> = (props) => {
         </div>
         <Editable
           className='formic-form-textarea'
+          aria-labelledby={props.ariaLabelledBy}
           renderElement={renderElement}
           renderLeaf={renderLeaf}
         />

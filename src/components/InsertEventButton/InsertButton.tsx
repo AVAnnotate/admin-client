@@ -1,16 +1,17 @@
 import { type ProjectData, type Translations } from '@ty/Types.ts';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ReactEditor, useSlate } from 'slate-react';
 import {
   ChevronRightIcon,
   TriangleDownIcon,
   TriangleUpIcon,
 } from '@radix-ui/react-icons';
-import { Transforms, type BaseEditor } from 'slate';
+import { Editor, Transforms, type BaseEditor, type Range } from 'slate';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { Button } from '@radix-ui/themes';
 import { CompareEventsModal } from './CompareEventsModal.tsx';
 import { SingleEventModal } from './SingleEventModal.tsx';
+import { IframeModal } from './IframeModal.tsx';
 import type {
   ColumnLayout,
   InsertButtonModalTypes,
@@ -105,6 +106,7 @@ interface InsertButtonProps {
 export const InsertButton: React.FC<InsertButtonProps> = (props) => {
   const [open, setOpen] = useState(false);
   const [modal, setModal] = useState<InsertButtonModalTypes | null>(null);
+  const selection = useRef<Range | null>(null);
 
   const editor = useSlate();
 
@@ -113,6 +115,7 @@ export const InsertButton: React.FC<InsertButtonProps> = (props) => {
   const clearModal = useCallback(() => setModal(null), []);
 
   const updateModal = useCallback((newModal: InsertButtonModalTypes) => {
+    if (newModal === 'iframe') selection.current = editor.selection;
     setModal(newModal);
     setOpen(false);
   }, []);
@@ -143,6 +146,24 @@ export const InsertButton: React.FC<InsertButtonProps> = (props) => {
           onSubmit={(comparisonData) => {
             insertEventComparison(editor, comparisonData);
             setModal(null);
+          }}
+        />
+      )}
+      {modal === 'iframe' && (
+        <IframeModal
+          i18n={props.i18n}
+          clearModal={clearModal}
+          onSubmit={(node) => {
+            Transforms.select(
+              editor,
+              selection.current || Editor.end(editor, [])
+            );
+            Transforms.insertNodes(editor, [
+              node,
+              structuredClone(emptyParagraph[0]),
+            ]);
+            setModal(null);
+            ReactEditor.focus(editor);
           }}
         />
       )}
@@ -206,6 +227,12 @@ export const InsertButton: React.FC<InsertButtonProps> = (props) => {
               onClick={() => updateModal('single-event')}
             >
               {t['Embed AV']}
+            </Dropdown.Item>
+            <Dropdown.Item
+              className='dropdown-item'
+              onClick={() => updateModal('iframe')}
+            >
+              {t['Embed iFrame']}
             </Dropdown.Item>
             <Dropdown.Item
               className='dropdown-item'

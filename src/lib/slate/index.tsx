@@ -5,6 +5,7 @@ import {
 import { updateImage } from '@components/Formic/SlateInput/SlateInput.tsx';
 import { RTEColumn } from '@components/RTEColumn/RTEColumn.tsx';
 import { RTEImage } from '@components/RTEImage/RTEImage.tsx';
+import { EmbeddedIframe } from '@components/EmbeddedIframe/EmbeddedIframe.tsx';
 import { getTranslationsFromUrl } from '@i18n';
 import type { AVAEditor } from '@ty/slate.ts';
 import { type Element as SlateElement, Node, Text } from 'slate';
@@ -79,6 +80,13 @@ export const Element = ({
             onUpdateImage={updateImage}
             editor={editor ? (editor as AVAEditor) : undefined}
           />
+          {children}
+        </div>
+      );
+    case 'iframe':
+      return (
+        <div {...attributes} contentEditable={false}>
+          <EmbeddedIframe element={element} i18n={i18n} editor={editor} />
           {children}
         </div>
       );
@@ -169,15 +177,15 @@ export const Element = ({
 
 export const Leaf = ({ attributes, children, leaf }: any) => {
   if (leaf.textSize === 'heading-one') {
-    children = <div className='heading-one'>{children}</div>;
+    children = <span className='heading-one'>{children}</span>;
   } else if (leaf.textSize === 'heading-two') {
-    children = <div className='heading-two'>{children}</div>;
+    children = <span className='heading-two'>{children}</span>;
   } else if (leaf.textSize === 'heading-three') {
-    children = <div className='heading-three'>{children}</div>;
+    children = <span className='heading-three'>{children}</span>;
   } else if (leaf.textSize === 'heading-four') {
-    children = <div className='heading-four'>{children}</div>;
+    children = <span className='heading-four'>{children}</span>;
   } else if (leaf.textSize === 'small') {
-    children = <div className='small-text'>{children}</div>;
+    children = <span className='small-text'>{children}</span>;
   }
   if (leaf.bold) {
     children = <b>{children}</b>;

@@ -1,0 +1,14 @@
+.embedded-iframe {
+  gap: 1rem;
+  height: auto;
+  min-height: 44px;
+}
+
+.embedded-iframe strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.embedded-iframe.selected {
+  outline: 2px solid var(--accent-9);
+}
