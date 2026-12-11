@@ -1,9 +1,23 @@
-import type { BaseEditor } from 'slate';
+import type { BaseEditor, Descendant } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { HistoryEditor } from 'slate-history';
 
-type CustomElement = { type: 'paragraph'; children: CustomText[] };
+type CustomElement =
+  | { type: 'paragraph'; children: CustomText[] }
+  | IframeElement;
 type CustomText = { text: string };
+
+export interface IframeElement {
+  type: 'iframe';
+  url: string;
+  title: string;
+  embedTitle?: string;
+  description?: Descendant[];
+  height?: number;
+  aspectRatio?: string;
+  allowFullscreen: boolean;
+  children: CustomText[];
+}
 
 declare module 'slate' {
   interface CustomTypes {
@@ -15,7 +29,7 @@ declare module 'slate' {
 
 export type ElementTypes = 'marks' | 'blocks' | 'images';
 
-export type InsertButtonModalTypes = 'single-event' | 'event-compare';
+export type InsertButtonModalTypes = 'single-event' | 'event-compare' | 'iframe';
 
 export type ColumnLayout = [6] | [2, 4] | [3, 3] | [4, 2];
 
